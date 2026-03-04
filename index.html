@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生成绩查询系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-container {
+            padding: 30px;
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-container.show {
+            display: block;
+        }
+        
+        .result-header {
+            color: #2e7d32;
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-header i {
+            font-size: 24px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .result-value {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .gpa-value {
+            color: #2196f3;
+            font-size: 24px;
+        }
+        
+        .rank-value {
+            color: #ff5722;
+            font-size: 24px;
+        }
+        
+        .error-container {
+            padding: 20px;
+            margin-top: 20px;
+            background: #ffebee;
+            border-radius: 10px;
+            color: #c62828;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .error-container.show {
+            display: block;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .form-container {
+                padding: 25px;
+            }
+            
+            .result-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>学生成绩查询系统</h1>
+            <p>请输入学号和姓名查询您的成绩信息</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-group">
+                <label for="studentId">学号</label>
+                <input type="text" id="studentId" placeholder="请输入您的学号">
+            </div>
+            
+            <div class="form-group">
+                <label for="studentName">姓名</label>
+                <input type="text" id="studentName" placeholder="请输入您的姓名">
+            </div>
+            
+            <button class="btn" onclick="queryStudent()">查询成绩</button>
+            
+            <div id="resultContainer" class="result-container">
+                <div class="result-header">
+                    <span>查询结果</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">原始成绩平均学分绩点：</span>
+                    <span id="gpaValue" class="result-value gpa-value"></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">专业排名：</span>
+                    <span id="rankValue" class="result-value rank-value"></span>
+                </div>
+            </div>
+            
+            <div id="errorContainer" class="error-container">
+                <span id="errorMessage"></span>
+            </div>
+        </div>
+
+    <script>
+        // 学生数据库（包含所有271个学生数据）
+        const studentDatabase = {
+            "202400800416": { name: "汪钰翔", gpa: 94.567, rank: "1/87" },
+            "202400800375": { name: "孙钰恒", gpa: 93.675, rank: "2/87" },
+            "202400800434": { name: "刘凡琳", gpa: 92.942, rank: "3/87" },
+            "202400800374": { name: "周成龙", gpa: 92.859, rank: "4/87" },
+            "202400800430": { name: "郭璐瑶", gpa: 92.591, rank: "5/87" },
+            "202400800468": { name: "王成昱", gpa: 92.591, rank: "6/87" },
+            "202400800461": { name: "刘沣锐", gpa: 91.688, rank: "7/87" },
+            "202400800371": { name: "孟凯", gpa: 91.571, rank: "8/87" },
+            "202400800435": { name: "于鑫尧", gpa: 91.416, rank: "9/87" },
+            "202400800370": { name: "费安婕", gpa: 91.349, rank: "10/87" },
+            "202400800455": { name: "王梅婷", gpa: 91.318, rank: "11/87" },
+            "202400800420": { name: "郝冰娜", gpa: 91.014, rank: "12/87" },
+            "202400800421": { name: "闫令俊", gpa: 90.827, rank: "13/87" },
+            "202400800359": { name: "徐静", gpa: 90.819, rank: "14/87" },
+            "202400800390": { name: "马展艺", gpa: 90.605, rank: "15/87" },
+            "202400800482": { name: "施涵誉", gpa: 90.57, rank: "16/87" },
+            "202400800509": { name: "邓凯宁", gpa: 90.565, rank: "17/87" },
+            "202400800407": { name: "孟凡雨", gpa: 90.541, rank: "18/87" },
+            "202400800469": { name: "李程豪", gpa: 90.208, rank: "19/87" },
+            "202400800466": { name: "吴潇飞", gpa: 89.947, rank: "20/87" },
+            "202400800462": { name: "赵语晨", gpa: 89.946, rank: "21/87" },
+            "202400830075": { name: "王义可", gpa: 89.836, rank: "22/87" },
+            "202400800032": { name: "杨子豪", gpa: 89.736, rank: "23/87" },
+            "202400800510": { name: "耿强", gpa: 89.656, rank: "24/87" },
+            "202400800411": { name: "戴士亿", gpa: 89.611, rank: "25/87" },
+            "202400800418": { name: "刘静远", gpa: 89.44, rank: "26/87" },
+            "202400800508": { name: "代思雨", gpa: 89.228, rank: "27/87" },
+            "202400800386": { name: "毕可荣", gpa: 88.794, rank: "28/87" },
+            "202400800489": { name: "焦函硕", gpa: 88.691, rank: "29/87" },
+            "202400800464": { name: "陈妍", gpa: 88.532, rank: "30/87" },
+            "202400800481": { name: "李思如", gpa: 88.432, rank: "31/87" },
+            "202400800478": { name: "张诗达", gpa: 88.322, rank: "32/87" },
+            "202400800501": { name: "吴林飞", gpa: 88.305, rank: "33/87" },
+            "202400800453": { name: "姚鹏昊", gpa: 88.201, rank: "34/87" },
+            "202400800400": { name: "钟新雨", gpa: 88.187, rank: "35/87" },
+            "202400800432": { name: "唐浩钧", gpa: 88.175, rank: "36/87" },
+            "202400800406": { name: "杨雨洁", gpa: 88.136, rank: "37/87" },
+            "202300810121": { name: "季卓禹", gpa: 88.121, rank: "38/87" },
+            "202300810220": { name: "马朱烨", gpa: 88.07, rank: "39/87" },
+            "202400800494": { name: "李慕昂", gpa: 88.006, rank: "40/87" },
+            "202400800401": { name: "延晓涵", gpa: 87.807, rank: "41/87" },
+            "202400800507": { name: "孙玉童", gpa: 87.669, rank: "42/87" },
+            "202300630119": { name: "王全艳", gpa: 87.154, rank: "43/87" },
+            "202400800368": { name: "姜苏纯", gpa: 86.914, rank: "44/87" },
+            "202400800417": { name: "谢宝卓", gpa: 86.597, rank: "45/87" },
+            "202400800379": { name: "杨雅煊", gpa: 86.561, rank: "46/87" },
+            "202300620449": { name: "徐佳怡", gpa: 86.336, rank: "47/87" },
+            "202400800454": { name: "丁建峰", gpa: 86.273, rank: "48/87" },
+            "202400800383": { name: "魏昊", gpa: 86.114, rank: "49/87" },
+            "202400800429": { name: "菅会达", gpa: 85.946, rank: "50/87" },
+            "202400800360": { name: "张鑫玘", gpa: 85.766, rank: "51/87" },
+            "202400800497": { name: "刘明泽", gpa: 85.575, rank: "52/87" },
+            "202400800396": { name: "顾晏澄", gpa: 85.525, rank: "53/87" },
+            "202400800404": { name: "郭一诺", gpa: 85.435, rank: "54/87" },
+            "202400800384": { name: "解硕", gpa: 85.383, rank: "55/87" },
+            "202400800437": { name: "丁梦", gpa: 85.377, rank: "56/87" },
+            "202400800473": { name: "张旭辉", gpa: 85.209, rank: "57/87" },
+            "202400800458": { name: "李梓豪", gpa: 84.987, rank: "58/87" },
+            "202400800479": { name: "邵嘉顺", gpa: 84.961, rank: "59/87" },
+            "202400800496": { name: "张欣月", gpa: 84.698, rank: "60/87" },
+            "202400800376": { name: "祝奕鸣", gpa: 84.66, rank: "61/87" },
+            "202400800373": { name: "张宇恒", gpa: 84.617, rank: "62/87" },
+            "202400800448": { name: "邵宝莹", gpa: 84.494, rank: "63/87" },
+            "202400800366": { name: "赵士军", gpa: 84.411, rank: "64/87" },
+            "202400800450": { name: "罗新阳", gpa: 84.353, rank: "65/87" },
+            "202200800383": { name: "程路佳", gpa: 84.333, rank: "66/87" },
+            "202400800363": { name: "窦一钧", gpa: 84.133, rank: "67/87" },
+            "202400830134": { name: "范钦涵", gpa: 83.233, rank: "68/87" },
+            "202400830109": { name: "郭泽滨", gpa: 83.202, rank: "69/87" },
+            "202400800442": { name: "张博凯", gpa: 83.052, rank: "70/87" },
+            "202400800452": { name: "闫靖龙", gpa: 82.854, rank: "71/87" },
+            "202400800377": { name: "陈彦宇", gpa: 82.547, rank: "72/87" },
+            "202400800364": { name: "侯拓宇", gpa: 82.524, rank: "73/87" },
+            "202400800425": { name: "张青川", gpa: 82.2, rank: "74/87" },
+            "202400800436": { name: "曲存浩", gpa: 82.084, rank: "75/87" },
+            "202400800483": { name: "田嘉豪", gpa: 81.96, rank: "76/87" },
+            "202400800477": { name: "郭嘉宁", gpa: 81.946, rank: "77/87" },
+            "202400800441": { name: "张文杰", gpa: 81.94, rank: "78/87" },
+            "202400800491": { name: "余天一", gpa: 81.74, rank: "79/87" },
+            "202400800459": { name: "周泽宏", gpa: 80.981, rank: "80/87" },
+            "202400800358": { name: "周寻", gpa: 80.86, rank: "81/87" },
+            "202400800492": { name: "宋欣彦", gpa: 80.826, rank: "82/87" },
+            "202400800431": { name: "周圣东", gpa: 80.57, rank: "83/87" },
+            "202400800505": { name: "周逸泽", gpa: 80.322, rank: "84/87" },
+            "202400800498": { name: "陈义飞", gpa: 80.08, rank: "85/87" },
+            "202100810046": { name: "李英博", gpa: 80.019, rank: "86/87" },
+            "202400800493": { name: "刘善彬", gpa: 78.325, rank: "87/87" },
+            "202400800380": { name: "王书涵", gpa: 91.873, rank: "1/84" },
+            "202400800388": { name: "李家齐", gpa: 91.864, rank: "2/84" },
+            "202400620043": { name: "刘姿仪", gpa: 91.6, rank: "3/84" },
+            "202400800486": { name: "王雨彤", gpa: 91.5, rank: "4/84" },
+            "202400800472": { name: "黄展豪", gpa: 91.248, rank: "5/84" },
+            "202400800403": { name: "李佳悦", gpa: 91.101, rank: "6/84" },
+            "202400800457": { name: "张智源", gpa: 90.967, rank: "7/84" },
+            "202400800389": { name: "董佳硕", gpa: 90.893, rank: "8/84" },
+            "202400800502": { name: "王盛源", gpa: 90.656, rank: "9/84" },
+            "202400800394": { name: "李欣哲", gpa: 90.566, rank: "10/84" },
+            "202400800503": { name: "刘昊霆", gpa: 90.479, rank: "11/84" },
+            "202400830015": { name: "李响", gpa: 90.37, rank: "12/84" },
+            "202400800449": { name: "李仪林", gpa: 89.896, rank: "13/84" },
+            "202400800362": { name: "王茂鑫", gpa: 89.601, rank: "14/84" },
+            "202400800367": { name: "辛佳阳", gpa: 89.59, rank: "15/84" },
+            "202400800395": { name: "薛子奎", gpa: 89.327, rank: "16/84" },
+            "202400800412": { name: "赵研博", gpa: 89.306, rank: "17/84" },
+            "202400800465": { name: "张超然", gpa: 89.153, rank: "18/84" },
+            "202400800426": { name: "韩茂丰", gpa: 89.02, rank: "19/84" },
+            "202400800356": { name: "王诏功", gpa: 89.013, rank: "20/84" },
+            "202400800456": { name: "代钊", gpa: 88.865, rank: "21/84" },
+            "202400800399": { name: "司瑶", gpa: 88.631, rank: "22/84" },
+            "202400800488": { name: "王亭萱", gpa: 88.557, rank: "23/84" },
+            "202300810011": { name: "徐锦鸿", gpa: 88.433, rank: "24/84" },
+            "202400800397": { name: "周恩萱", gpa: 88.335, rank: "25/84" },
+            "202400810227": { name: "吴瑞", gpa: 88.138, rank: "26/84" },
+            "202400800451": { name: "乔怡霖", gpa: 87.742, rank: "27/84" },
+            "202400800506": { name: "王一蓉", gpa: 87.461, rank: "28/84" },
+            "202400800423": { name: "郑雪儿", gpa: 87.396, rank: "29/84" },
+            "202400800414": { name: "赵子舜", gpa: 87.331, rank: "30/84" },
+            "202400800424": { name: "邓国栋", gpa: 87.223, rank: "31/84" },
+            "202400800422": { name: "曹贺", gpa: 87.054, rank: "32/84" },
+            "202400800392": { name: "柳灿", gpa: 86.787, rank: "33/84" },
+            "202400800378": { name: "郭加琦", gpa: 86.671, rank: "34/84" },
+            "202400800355": { name: "高源", gpa: 86.248, rank: "35/84" },
+            "202400800419": { name: "刘洋", gpa: 86.117, rank: "36/84" },
+            "202400800409": { name: "高铭涵", gpa: 85.942, rank: "37/84" },
+            "202400800443": { name: "李澄哲", gpa: 85.932, rank: "38/84" },
+            "202300810258": { name: "徐乐乐", gpa: 85.913, rank: "39/84" },
+            "202400810179": { name: "魏香宇", gpa: 85.837, rank: "40/84" },
+            "202100630235": { name: "杨可心", gpa: 85.34, rank: "41/84" },
+            "202400800495": { name: "苗序尚", gpa: 85.284, rank: "42/84" },
+            "202400620382": { name: "王得松", gpa: 84.839, rank: "43/84" },
+            "202400800428": { name: "黄展鹏", gpa: 84.753, rank: "44/84" },
+            "202400800382": { name: "赵泊宁", gpa: 84.074, rank: "45/84" },
+            "202400800361": { name: "朱俊", gpa: 83.899, rank: "46/84" },
+            "202400800439": { name: "冉轩霆", gpa: 83.851, rank: "47/84" },
+            "202400800504": { name: "刘絮彤", gpa: 83.745, rank: "48/84" },
+            "202400800402": { name: "杨兆伟", gpa: 83.441, rank: "49/84" },
+            "202400800387": { name: "李正扬", gpa: 83.322, rank: "50/84" },
+            "202400800475": { name: "武潇航", gpa: 83.312, rank: "51/84" },
+            "202300620448": { name: "李勇", gpa: 83.306, rank: "52/84" },
+            "202400800415": { name: "张博文", gpa: 83.196, rank: "53/84" },
+            "202400800410": { name: "苗家蜻", gpa: 82.846, rank: "54/84" },
+            "202400800408": { name: "吴宇涵", gpa: 82.065, rank: "55/84" },
+            "202400800444": { name: "张欣怡", gpa: 81.94, rank: "56/84" },
+            "202400800447": { name: "张冰宇", gpa: 81.78, rank: "57/84" },
+            "202400800474": { name: "吴涛", gpa: 81.725, rank: "58/84" },
+            "202400800427": { name: "陈无拓", gpa: 81.45, rank: "59/84" },
+            "202400800413": { name: "严振文", gpa: 81.11, rank: "60/84" },
+            "202400800393": { name: "王发栋", gpa: 80.322, rank: "61/84" },
+            "202400800470": { name: "李朋挚", gpa: 80.09, rank: "62/84" },
+            "202400800365": { name: "邹增田", gpa: 79.867, rank: "63/84" },
+            "202400800446": { name: "曹斯羽", gpa: 79, rank: "64/84" },
+            "202400800398": { name: "张炅琦", gpa: 78.993, rank: "65/84" },
+            "202400800438": { name: "郑浩博", gpa: 78.873, rank: "66/84" },
+            "202400800499": { name: "杨涵", gpa: 78.779, rank: "67/84" },
+            "202400800391": { name: "袁兆康", gpa: 78.681, rank: "68/84" },
+            "202400800372": { name: "任泽铭", gpa: 78.547, rank: "69/84" },
+            "202400800445": { name: "张嘉一", gpa: 78.456, rank: "70/84" },
+            "202400800440": { name: "宋浩然", gpa: 77.877, rank: "71/84" },
+            "202400800480": { name: "唐梦雅", gpa: 77, rank: "72/84" },
+            "202100810255": { name: "徐欢", gpa: 76.367, rank: "73/84" },
+            "202400800357": { name: "王飞飞", gpa: 75.357, rank: "74/84" },
+            "202400800463": { name: "许瑞军", gpa: 73.477, rank: "75/84" },
+            "202400800385": { name: "杨钦淼", gpa: 73.416, rank: "76/84" },
+            "202400800476": { name: "茹志瀚", gpa: 72.994, rank: "77/84" },
+            "202400800490": { name: "刘建宇", gpa: 72.544, rank: "78/84" },
+            "202400800460": { name: "张鲲鹏", gpa: 72.2, rank: "79/84" },
+            "202400800484": { name: "刘明峻", gpa: 72.119, rank: "80/84" },
+            "202400800381": { name: "史浩成", gpa: 71.615, rank: "81/84" },
+            "202400800369": { name: "陈泽睿", gpa: 69.883, rank: "82/84" },
+            "202400800485": { name: "李嘉恺", gpa: 68.14, rank: "83/84" },
+            "202400800433": { name: "李晓斌", gpa: 68.116, rank: "84/84" },
+            "202400800333": { name: "杨博文", gpa: 95.355, rank: "1/100" },
+            "202400800267": { name: "李佳茵", gpa: 94.759, rank: "2/100" },
+            "202400800204": { name: "聂康乐", gpa: 94.138, rank: "3/100" },
+            "202400620156": { name: "范培峰", gpa: 93.545, rank: "4/100" },
+            "202400800340": { name: "吴馨怡", gpa: 93.448, rank: "5/100" },
+            "202400800182": { name: "孙钰姿", gpa: 93.129, rank: "6/100" },
+            "202300630079": { name: "高源", gpa: 92.974, rank: "7/100" },
+            "202300610006": { name: "史明慧", gpa: 92.839, rank: "8/100" },
+            "202400800187": { name: "谭博文", gpa: 92.71, rank: "9/100" },
+            "202400800252": { name: "张法威", gpa: 92.621, rank: "10/100" },
+            "202400800207": { name: "李依林", gpa: 92.552, rank: "11/100" },
+            "202400800220": { name: "陈亦白", gpa: 92.517, rank: "12/100" },
+            "202400800331": { name: "吴汶浩", gpa: 91.667, rank: "13/100" },
+            "202400810048": { name: "陈同宇", gpa: 90.763, rank: "14/100" },
+            "202400800308": { name: "杨文硕", gpa: 90.724, rank: "15/100" },
+            "202400800289": { name: "袁俊涵", gpa: 90.483, rank: "16/100" },
+            "202400800208": { name: "何俊言", gpa: 90.414, rank: "17/100" },
+            "202400800351": { name: "袁增耀", gpa: 90.379, rank: "18/100" },
+            "202300620189": { name: "王文煊", gpa: 89.903, rank: "19/100" },
+            "202400800258": { name: "姜霁珊", gpa: 89.806, rank: "20/100" },
+            "202400800227": { name: "李硕", gpa: 89.677, rank: "21/100" },
+            "202400800202": { name: "丁伟峥", gpa: 89.613, rank: "22/100" },
+            "202400800324": { name: "张涵", gpa: 89.516, rank: "23/100" },
+            "202400800307": { name: "柴嘉皓", gpa: 89.414, rank: "24/100" },
+            "202400800347": { name: "曾欣钰", gpa: 88.839, rank: "25/100" },
+            "202400800294": { name: "王亚轩", gpa: 88.355, rank: "26/100" },
+            "202400800241": { name: "王静", gpa: 88.258, rank: "27/100" },
+            "202400800180": { name: "陈柯翰", gpa: 88.172, rank: "28/100" },
+            "202400800211": { name: "高家齐", gpa: 88.094, rank: "29/100" },
+            "202400800247": { name: "杨家宁", gpa: 87.931, rank: "30/100" },
+            "202400800279": { name: "郭泽帅", gpa: 87.926, rank: "31/100" },
+            "202400800244": { name: "李林良", gpa: 87.759, rank: "32/100" },
+            "202400800260": { name: "王浩宇", gpa: 87.759, rank: "33/100" },
+            "202400800282": { name: "白英智", gpa: 87.621, rank: "34/100" },
+            "202400800196": { name: "任德培", gpa: 87.448, rank: "35/100" },
+            "202400800234": { name: "孙国帅", gpa: 87.448, rank: "36/100" },
+            "202400800217": { name: "胡智翔", gpa: 87.345, rank: "37/100" },
+            "202400800303": { name: "段显峰", gpa: 87.172, rank: "38/100" },
+            "202400800205": { name: "张子航", gpa: 87.129, rank: "39/100" },
+            "202400800280": { name: "任家成", gpa: 87.032, rank: "40/100" },
+            "202400800255": { name: "梁鑫硕", gpa: 86.806, rank: "41/100" },
+            "202400800354": { name: "王以轲", gpa: 86.677, rank: "42/100" },
+            "202400800275": { name: "苗振星", gpa: 86.414, rank: "43/100" },
+            "202400800325": { name: "陈翰森", gpa: 86.29, rank: "44/100" },
+            "202400810007": { name: "刘传鑫", gpa: 86.281, rank: "45/100" },
+            "202400800317": { name: "朱志琴", gpa: 85.931, rank: "46/100" },
+            "202400800218": { name: "李少坤", gpa: 85.613, rank: "47/100" },
+            "202400810001": { name: "方太平", gpa: 85.6, rank: "48/100" },
+            "202400800332": { name: "马筠炎", gpa: 85.452, rank: "49/100" },
+            "202400800189": { name: "房衍欣", gpa: 85.448, rank: "50/100" },
+            "202400800230": { name: "郝子馨", gpa: 85.379, rank: "51/100" },
+            "202400800285": { name: "于华栋", gpa: 84.839, rank: "52/100" },
+            "202400800242": { name: "刘瑜鑫", gpa: 84.828, rank: "53/100" },
+            "202400800210": { name: "徐新科", gpa: 84.815, rank: "54/100" },
+            "202400800224": { name: "景星博", gpa: 84.241, rank: "55/100" },
+            "202400800297": { name: "张昊宇", gpa: 84.194, rank: "56/100" },
+            "202400800336": { name: "杨新璘", gpa: 84.194, rank: "57/100" },
+            "202400800243": { name: "庄乾", gpa: 84, rank: "58/100" },
+            "202400800277": { name: "李航宇", gpa: 83.815, rank: "59/100" },
+            "202400800212": { name: "范凯然", gpa: 83.355, rank: "60/100" },
+            "202300620527": { name: "何光祥", gpa: 83.323, rank: "61/100" },
+            "202400800264": { name: "董建帅", gpa: 83.226, rank: "62/100" },
+            "202400800249": { name: "刘卓", gpa: 82.897, rank: "63/100" },
+            "202400800191": { name: "赵仕骏", gpa: 82.828, rank: "64/100" },
+            "202400800352": { name: "王雨涵", gpa: 82.308, rank: "65/100" },
+            "202400800270": { name: "江梓瑞", gpa: 82.296, rank: "66/100" },
+            "202400800321": { name: "周孝帆", gpa: 82.296, rank: "67/100" },
+            "202400800257": { name: "李永瑞", gpa: 82.241, rank: "68/100" },
+            "202400800178": { name: "邹镕泽", gpa: 82.138, rank: "69/100" },
+            "202400800186": { name: "郜全", gpa: 81.966, rank: "70/100" },
+            "202400800276": { name: "陈浩杰", gpa: 81.903, rank: "71/100" },
+            "202400800304": { name: "袁宇婷", gpa: 81.806, rank: "72/100" },
+            "202400800203": { name: "阮禹哲", gpa: 81.742, rank: "73/100" },
+            "202400800183": { name: "吕良宁", gpa: 81.613, rank: "74/100" },
+            "202400800314": { name: "黄子晨", gpa: 81.379, rank: "75/100" },
+            "202400800213": { name: "刘继儒", gpa: 81.345, rank: "76/100" },
+            "202400800338": { name: "唐慧贤", gpa: 81.207, rank: "77/100" },
+            "202400800299": { name: "李艺杰", gpa: 80.259, rank: "78/100" },
+            "202400800246": { name: "王沛", gpa: 79.966, rank: "79/100" },
+            "202400800290": { name: "朱宣宇", gpa: 79.929, rank: "80/100" },
+            "202400800245": { name: "白浩然", gpa: 79.71, rank: "81/100" },
+            "202400800184": { name: "潘雨阳", gpa: 79.345, rank: "82/100" },
+            "202400800250": { name: "卢明钊", gpa: 79.258, rank: "83/100" },
+            "202400800335": { name: "韩皓宇", gpa: 79.226, rank: "84/100" },
+            "202400800236": { name: "陈罗娜", gpa: 78.069, rank: "85/100" },
+            "202400800281": { name: "章宇锐", gpa: 77.966, rank: "86/100" },
+            "202400800295": { name: "郭炤希", gpa: 77.839, rank: "87/100" },
+            "202400800312": { name: "丁子涵", gpa: 77.839, rank: "88/100" },
+            "202400800223": { name: "王贝尔", gpa: 77.31, rank: "89/100" },
+            "202400800175": { name: "于迅", gpa: 77.207, rank: "90/100" },
+            "202300630136": { name: "杨洁", gpa: 77.138, rank: "91/100" },
+            "202400800185": { name: "张源敏", gpa: 76.852, rank: "92/100" },
+            "202400800190": { name: "丁运通", gpa: 76.29, rank: "93/100" },
+            "202400800278": { name: "朱清平", gpa: 75.207, rank: "94/100" },
+            "202300810147": { name: "王熙博", gpa: 75.071, rank: "95/100" },
+            "202400800209": { name: "宋亚轩", gpa: 74.968, rank: "96/100" },
+            "202400800235": { name: "岳龙涛", gpa: 74.931, rank: "97/100" },
+            "202400800225": { name: "万晓东", gpa: 73.839, rank: "98/100" },
+            "202400800231": { name: "朱俊赫", gpa: 71.036, rank: "99/100" },
+            "202400800311": { name: "李熠阳", gpa: 56.414, rank: "100/100" }
+        };
+
+        // 查询函数
+        function queryStudent() {
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+            const resultContainer = document.getElementById('resultContainer');
+            const errorContainer = document.getElementById('errorContainer');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // 隐藏之前的结果
+            resultContainer.classList.remove('show');
+            errorContainer.classList.remove('show');
+            
+            // 验证输入
+            if (!studentId || !studentName) {
+                errorMessage.textContent = "请输入学号和姓名！";
+                errorContainer.classList.add('show');
+                return;
+            }
+            
+            // 查询学生信息
+            if (studentDatabase[studentId]) {
+                const student = studentDatabase[studentId];
+                
+                // 验证姓名是否匹配
+                if (student.name === studentName) {
+                    // 显示结果
+                    document.getElementById('gpaValue').textContent = student.gpa;
+                    document.getElementById('rankValue').textContent = student.rank;
+                    resultContainer.classList.add('show');
+                    
+                    // 滚动到结果区域
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    errorMessage.textContent = "姓名与学号不匹配，请重新输入！";
+                    errorContainer.classList.add('show');
+                }
+            } else {
+                errorMessage.textContent = "未找到该学号对应的学生信息，请检查学号是否正确！";
+                errorContainer.classList.add('show');
+            }
+        }
+        
+        // 按回车键查询
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(event) {
+                    if (event.key === 'Enter') {
+                        queryStudent();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
